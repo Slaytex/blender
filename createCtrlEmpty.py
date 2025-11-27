@@ -24,7 +24,21 @@ class OBJECT_OT_create_controller_empty(bpy.types.Operator):
             self.report({'WARNING'}, "No objects selected")
             return {'CANCELLED'}
 
-        # Compute center of all selected objects
+        # Store current selection
+        bpy.ops.object.select_all(action='DESELECT')
+        
+        # Move origin of each object to its geometric center
+        for obj in objs:
+            obj.select_set(True)
+            context.view_layer.objects.active = obj
+            bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='MEDIAN')
+            obj.select_set(False)
+
+        # Restore selection
+        for obj in objs:
+            obj.select_set(True)
+
+        # Compute center of all selected objects (after origin move)
         centers = [obj.matrix_world.translation for obj in objs]
         avg_center = sum(centers, Vector()) / len(centers)
 
